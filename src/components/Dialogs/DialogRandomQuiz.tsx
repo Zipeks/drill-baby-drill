@@ -24,14 +24,21 @@ export default function DialogRandomQuiz({
   onConfirm,
   customTrigger,
 }: Props) {
-  const [amount, setAmount] = useState(maxQuestions > 20 ? 20 : maxQuestions);
+  const defaultAmount = maxQuestions > 20 ? 20 : maxQuestions;
+  const [amount, setAmount] = useState(defaultAmount);
+
+  const handleOpenChange = (open: boolean) => {
+    if (open) {
+      setAmount(defaultAmount);
+    }
+  };
 
   const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     onConfirm(amount);
   };
   return (
-    <Dialog>
+    <Dialog onOpenChange={handleOpenChange}>
       <DialogTrigger render={customTrigger} />
       <DialogContent className="sm:max-w-sm">
         <form onSubmit={handleSubmit}>

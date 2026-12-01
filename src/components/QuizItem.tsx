@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import {
   IconPlayerPlay,
+  IconArrowsShuffle,
   IconDice2,
   IconStar,
   IconEdit,
@@ -92,6 +93,14 @@ export default function QuizItem({
           <Button variant="outline" onClick={handleStartAll}>
             <IconPlayerPlay />
             All
+          </Button>
+
+          <Button
+            variant="outline"
+            onClick={() => handleStartRandom(questions.length)}
+          >
+            <IconArrowsShuffle />
+            All random
           </Button>
 
           <DialogRandomQuiz

@@ -30,16 +30,25 @@ export function NumberInput({
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = parseInt(e.target.value, 10);
-    if (!isNaN(val) && val >= min && val <= max) {
-      onChange(val);
-    } else if (e.target.value === "") {
+    if (e.target.value === "") {
       onChange(min);
+      return;
+    }
+
+    const val = parseInt(e.target.value, 10);
+    if (!isNaN(val)) {
+      if (val > max) {
+        onChange(max);
+      } else if (val < min) {
+        onChange(min);
+      } else {
+        onChange(val);
+      }
     }
   };
 
   return (
-    <div className="flex items-center gap-1 border rounded-lg p-1 max-w-[140px] bg-background">
+    <div className="flex items-center gap-1 border rounded-lg p-1 w-full max-w-[140px] bg-background">
       <Button
         variant="ghost"
         size="icon"

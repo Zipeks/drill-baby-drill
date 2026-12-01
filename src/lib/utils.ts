@@ -23,16 +23,15 @@ function getRandomInt(max: number) {
 }
 
 export function uniqueRandom(size: number, amount: number): number[] {
-  const idx: Set<number> = new Set();
+  const safeSize = Math.max(0, Math.floor(size));
+  const clampedAmount = Math.max(0, Math.min(Math.floor(amount), safeSize));
+  const indices = Array.from({ length: safeSize }, (_, i) => i);
 
-  for (let i = size - amount; i < size; i++) {
-    let new_idx = getRandomInt(i);
-    if (idx.has(new_idx)) {
-      new_idx = i;
-    }
-    idx.add(new_idx);
+  for (let i = 0; i < clampedAmount; i++) {
+    const j = i + getRandomInt(safeSize - i);
+    [indices[i], indices[j]] = [indices[j], indices[i]];
   }
 
-  return Array.from(idx);
+  return indices.slice(0, clampedAmount);
 }
 
