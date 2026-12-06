@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Quiz } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import { cn, uniqueRandom } from "@/lib/utils";
 import Question from "./Question";
 import { Button } from "@/components/ui/button";
 import {
@@ -49,10 +49,25 @@ export default function QuizActive({
     })),
   );
 
+  const [answersOrder] = useState<number[][]>(() =>
+    order.map((questionIdx) => {
+      const answersLength = quiz.questions[questionIdx]?.answers.length ?? 0;
+      return uniqueRandom(answersLength, answersLength);
+    }),
+  );
+
   const [score, setScore] = useState(0);
   const [showResult, setShowResult] = useState(false);
 
   const currentQuestion = quiz.questions[currentQuestionIndex];
+  const shuffledQuestion = currentQuestion
+    ? {
+        ...currentQuestion,
+        answers: (answersOrder[orderIndex] ?? []).map(
+          (idx) => currentQuestion.answers[idx],
+        ),
+      }
+    : currentQuestion;
 
   const handleAnswerToggle = (answerText: string) => {
     if (questionsStatus[orderIndex].answered) return;
@@ -180,7 +195,7 @@ export default function QuizActive({
       </div>
       <Progress value={progress} className="border-b h-5px" />
       <Question
-        question={currentQuestion}
+        question={shuffledQuestion}
         selectedAnswers={currentSelection}
         onAnswerToggle={handleAnswerToggle}
         isAnswered={currentIsAnswered}

@@ -26,11 +26,13 @@ export function parseImportedFile(content: string, filename: string): Quiz {
       throw new Error("Error while reading JSON.");
     }
   }
-  const lines = content.split("\n");
+  const lines = content.split(/\r?\n/);
   const questions: Question[] = [];
 
   let currentDesc = "";
   let currentAnswers: Answer[] = [];
+  let currentUsesPrefixes = false;
+  let inCodeBlock = false;
 
   const pushCurrentQuestion = () => {
     if (currentDesc.trim() && currentAnswers.length > 0) {
@@ -43,10 +45,32 @@ export function parseImportedFile(content: string, filename: string): Quiz {
     }
     currentDesc = "";
     currentAnswers = [];
+    currentUsesPrefixes = false;
+    inCodeBlock = false;
+  };
+
+  const extractAnswerText = (rawLine: string, lineHasPrefix: boolean) => {
+    let text = rawLine.replace(/^>>>\s*/, "");
+    if (lineHasPrefix) {
+      text = text.replace(/^[A-Z][.)]\s*/i, "");
+    }
+    return text.trim();
   };
 
   for (let i = 0; i < lines.length; i++) {
-    const line = lines[i].trim();
+    const rawLine = lines[i];
+    const line = rawLine.trim();
+
+    if (currentAnswers.length === 0 && line.startsWith("```")) {
+      inCodeBlock = !inCodeBlock;
+      currentDesc = currentDesc ? currentDesc + "\n" + line : line;
+      continue;
+    }
+
+    if (inCodeBlock) {
+      currentDesc = currentDesc + "\n" + rawLine;
+      continue;
+    }
 
     if (!line) {
       pushCurrentQuestion();
@@ -54,15 +78,33 @@ export function parseImportedFile(content: string, filename: string): Quiz {
     }
 
     const isCorrect = line.startsWith(">>>");
-    const hasPrefix = /^(?:>>>)?\s*[A-Z][\.\)]/i.test(line);
+    const hasPrefix = /^(?:>>>)?\s*(?:[A-Z]\)|[A-Z]\.(?:\s|$))/i.test(line);
 
-    if (isCorrect || hasPrefix || currentAnswers.length > 0) {
-      const cleanText = line
-        .replace(/^(?:>>>)?\s*(?:[A-Z][\.\)])?\s*/i, "")
-        .trim();
-      currentAnswers.push({ text: cleanText, is_correct: isCorrect });
+    if (currentAnswers.length === 0) {
+      if (isCorrect || hasPrefix) {
+        currentUsesPrefixes = hasPrefix;
+        currentAnswers.push({
+          text: extractAnswerText(line, hasPrefix),
+          is_correct: isCorrect,
+        });
+      } else {
+        currentDesc = currentDesc ? currentDesc + "\n" + line : line;
+      }
+    } else if (currentUsesPrefixes) {
+      if (hasPrefix || isCorrect) {
+        currentAnswers.push({
+          text: extractAnswerText(line, hasPrefix),
+          is_correct: isCorrect,
+        });
+      } else {
+        pushCurrentQuestion();
+        currentDesc = line;
+      }
     } else {
-      currentDesc = currentDesc ? currentDesc + "\n" + line : line;
+      currentAnswers.push({
+        text: extractAnswerText(line, hasPrefix),
+        is_correct: isCorrect,
+      });
     }
   }
 
@@ -88,18 +130,17 @@ export function exportQuiz(quiz: Quiz, fileType: FileType) {
     a.download = `${quiz.name}_${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
   } else {
-    let data = "";
-    quiz.questions.map((question) => {
-      data += question.description + "\n";
-      question.answers.map((ans, index) => {
-        data +=
-          (ans.is_correct ? ">>>" : "") +
-          String.fromCharCode(65 + index) +
-          ") " +
-          ans.text +
-          "\n";
-      });
-    });
+    const data = quiz.questions
+      .map((question) => {
+        const answersText = question.answers
+          .map(
+            (ans, index) =>
+              `${ans.is_correct ? ">>>" : ""}${String.fromCharCode(65 + index)}) ${ans.text}`,
+          )
+          .join("\n");
+        return `${question.description}\n${answersText}`;
+      })
+      .join("\n\n");
     const blob = new Blob([data], { type: "text/plain" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
