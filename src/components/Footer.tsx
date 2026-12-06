@@ -3,7 +3,7 @@ export default function Footer() {
     <footer className="mt-auto py-6 border-t border-border/40 text-center text-sm text-muted-foreground">
       <div className="flex flex-col sm:flex-row items-center justify-center gap-2">
         <span>
-          Stworzone przez{" "}
+          Created by{" "}
           <a
             href="https://github.com/Zipeks"
             target="_blank"
