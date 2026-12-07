@@ -201,12 +201,13 @@ export default function QuizActive({
         isAnswered={currentIsAnswered}
       />
 
-      <div className="flex justify-between items-center">
+      <div className="flex justify-between items-center select-none">
         <Button onClick={handlePrevious} disabled={orderIndex === 0}>
           Previous
         </Button>
 
         <div
+          aria-hidden={!currentIsAnswered}
           className={cn(
             "border rounded-full px-3 py-1",
             currentIsCorrect
@@ -216,24 +217,25 @@ export default function QuizActive({
           )}
         >
           {currentIsCorrect ? (
-            <p className="flex flex-row gap-2">
-              <IconMoodCheck /> <span> Correct </span>
+            <p className="flex flex-row items-center gap-2">
+              <IconMoodCheck /> <span>Correct</span>
             </p>
           ) : (
-            <p className="flex flex-row gap-2">
-              <IconMoodSad2 /> <span> Incorrect </span>
+            <p className="flex flex-row items-center gap-2">
+              <IconMoodSad2 /> <span>Incorrect</span>
             </p>
           )}
         </div>
         {!currentIsAnswered ? (
           <Button
+            className="min-w-24"
             onClick={checkAnswer}
             disabled={currentSelection.length === 0}
           >
             Check
           </Button>
         ) : (
-          <Button onClick={handleNext}>
+          <Button className="min-w-24" onClick={handleNext}>
             {orderIndex < order.length - 1 ? "Next" : "End quiz"}
           </Button>
         )}
