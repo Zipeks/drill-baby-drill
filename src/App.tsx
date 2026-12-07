@@ -10,6 +10,7 @@ import EditQuiz from "./components/EditQuiz.tsx";
 import { Toaster } from "./components/ui/toast.tsx";
 import FileFormat from "./components/FileFormat.tsx";
 import Footer from "./components/Footer.tsx";
+import QuizReview from "./components/QuizReview.tsx";
 
 export function App() {
   const navigate = useNavigate();
@@ -22,6 +23,8 @@ export function App() {
   } | null>(null);
 
   const [editedQuiz, setEditedQuiz] = useState<Quiz>();
+  const [reviewedQuizId, setReviewedQuizId] = useState<string | null>(null);
+  const reviewedQuiz = quizes.find((q) => q.id === reviewedQuizId) ?? null;
   useEffect(() => {
     localStorage.setItem("setsOfQuestions", JSON.stringify(quizes));
   }, [quizes]);
@@ -65,6 +68,11 @@ export function App() {
     setEditedQuiz(quiz);
     navigate("/edit");
   };
+
+  const handleReviewQuiz = (quiz: Quiz) => {
+    setReviewedQuizId(quiz.id);
+    navigate("/review");
+  };
   const handleSaveQuiz = (updatedQuiz: Quiz) => {
     setQuizes((prevSets) => {
       const exists = prevSets.some((set) => set.id === updatedQuiz.id);
@@ -103,6 +111,7 @@ export function App() {
               <Dashboard
                 entries={quizes}
                 onStartQuiz={handleStartQuiz}
+                onReviewQuiz={handleReviewQuiz}
                 onEditQuiz={(quiz) => {
                   handleEditQuiz(quiz);
                 }}
@@ -144,6 +153,22 @@ export function App() {
             }
           />
           <Route path="/fileformat" element={<FileFormat />} />
+          <Route
+            path="/review"
+            element={
+              reviewedQuiz ? (
+                <QuizReview
+                  quiz={reviewedQuiz}
+                  onClose={() => navigate("/")}
+                  onToggleFavourite={(originalIndex) =>
+                    handleToggleFavourite(reviewedQuiz.name, originalIndex)
+                  }
+                />
+              ) : (
+                <Navigate to="/" replace />
+              )
+            }
+          />
           <Route path="*" element={<div>Error: page not found (404)</div>} />
         </Routes>
       </div>

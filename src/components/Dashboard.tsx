@@ -14,6 +14,7 @@ import { EmptyQuizes } from "./EmptyQuizes.tsx";
 interface Props {
   entries: Quiz[];
   onStartQuiz: (quiz: Quiz, order: number[]) => void;
+  onReviewQuiz: (quiz: Quiz) => void;
   onEditQuiz: (quiz: Quiz) => void;
   onHandleImport: (newQuiz: Quiz) => void;
   onHandleCreate: () => void;
@@ -23,6 +24,7 @@ interface Props {
 export default function Dashboard({
   entries,
   onStartQuiz,
+  onReviewQuiz,
   onEditQuiz,
   onHandleImport,
   onHandleCreate,
@@ -74,6 +76,7 @@ export default function Dashboard({
                 onStartQuiz={(quizToStart, orderArray) =>
                   onStartQuiz(quizToStart, orderArray)
                 }
+                onReviewQuiz={() => onReviewQuiz(entry)}
                 onEditQuiz={() => onEditQuiz(entry)}
                 onDeleteQuiz={() => onHandleDelete(entry)}
               />

@@ -19,6 +19,7 @@ import {
   IconArrowsShuffle,
   IconDice2,
   IconStar,
+  IconEye,
   IconEdit,
   IconTrashX,
   IconDots,
@@ -35,6 +36,7 @@ import { exportQuiz } from "@/lib/questionSetManager";
 interface QuizItemProps {
   quiz: Quiz;
   onStartQuiz: (quiz: Quiz, order: number[]) => void;
+  onReviewQuiz: () => void;
   onEditQuiz: () => void;
   onDeleteQuiz: () => void;
 }
@@ -42,6 +44,7 @@ interface QuizItemProps {
 export default function QuizItem({
   quiz,
   onStartQuiz,
+  onReviewQuiz,
   onEditQuiz,
   onDeleteQuiz,
 }: QuizItemProps) {
@@ -127,6 +130,13 @@ export default function QuizItem({
               }
             />
             <DropdownMenuContent>
+              <DropdownMenuGroup>
+                <DropdownMenuItem onClick={onReviewQuiz}>
+                  <IconEye />
+                  Review
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+              <DropdownMenuSeparator />
               <DropdownMenuGroup>
                 <DropdownMenuItem onClick={onEditQuiz}>
                   <IconEdit />
